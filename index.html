@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Idea Hunter · ADP#2</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-thai@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-thai@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-thai@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-thai@5/700.css">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --ink:#1F2E23;--ink2:#44574A;--muted:#879689;--line:#E3EDDD;--card:#fff;--bg:#F7FBF4;
+  --violet:#4E9E33;--violet-soft:#EAF6E1;
+  --g-violet:linear-gradient(135deg,#94D466 0%,#5DB043 100%);
+  --g-blue:linear-gradient(135deg,#F2FAEA 0%,#D4EFC1 100%);
+  --g-pink:linear-gradient(135deg,#EEF9F2 0%,#C9ECD7 100%);
+  --g-lime:linear-gradient(135deg,#F7FCE6 0%,#DFF1AC 100%);
+  --shadow:0 10px 30px rgba(80,140,60,.07);
+  --shadow-lg:0 14px 30px rgba(80,140,60,.12);
+  --r:22px;
+}
+html,body{margin:0;color:var(--ink);font-family:'IBM Plex Sans Thai',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:1.6}
+body{min-height:100vh;background:
+  radial-gradient(520px 380px at 105% -5%,#E2F3D4 0%,transparent 60%),
+  radial-gradient(480px 360px at -10% 25%,#EDF8E5 0%,transparent 60%),
+  var(--bg);background-attachment:fixed}
+button{font:inherit;cursor:pointer}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:480px;margin:0 auto;padding:6px 18px 130px;min-height:100vh}
+.muted{color:var(--muted)} .sm{font-size:13px} .b{font-weight:700}
+.eyebrow{font-size:11.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;opacity:.92}
+.eyebrow.v{color:var(--violet);opacity:1}
+.preview-note{background:#FFF6DD;color:#8A6A12;font-size:12.5px;text-align:center;padding:6px 10px}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:12px 0;margin:0 -18px 6px;padding-left:18px;padding-right:18px;background:rgba(247,251,244,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.icon-btn{width:40px;height:40px;border-radius:14px;border:0;background:#fff;box-shadow:var(--shadow);display:grid;place-items:center;color:var(--ink);flex:none}
+.tb-title{flex:1;font-weight:700;font-size:16px}
+.chip{font-size:12px;padding:6px 11px;border-radius:999px;background:#fff;color:var(--ink2);box-shadow:var(--shadow);white-space:nowrap;display:inline-flex;gap:7px;align-items:center;flex:none}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:#C9C7DA}
+.chip.synced .dot{background:#34C38F}
+.chip.syncing .dot{background:#F5B83D;animation:pulse 1s infinite}
+.chip.offline .dot{background:#F06F6F}
+.chip.local .dot{background:#6CBF4B}
+@keyframes pulse{50%{opacity:.3}}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--g-violet);color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px;flex:none;box-shadow:0 8px 18px rgba(93,176,67,.25)}
+.hello{flex:1;line-height:1.3}
+
+/* cards */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.hero-card{border-radius:24px;padding:20px;color:var(--ink);position:relative;overflow:hidden;margin-bottom:18px;box-shadow:var(--shadow-lg)}
+.hero-card::after{content:'';position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.5)}
+.hero-card::before{content:'';position:absolute;right:30px;bottom:-50px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.35)}
+.hero-card h2{font-size:22px;margin:4px 0 6px}
+.hero-card p{font-size:14px;opacity:.95;position:relative;z-index:1}
+.bg-blue{background:var(--g-blue)} .bg-pink{background:var(--g-pink)} .bg-violet{background:var(--g-lime)}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:24px 2px 12px}
+.sec h3{font-size:17px}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.06em;color:var(--violet);background:var(--violet-soft);padding:4px 10px;border-radius:999px}
+.mission-head{margin:4px 2px 12px}
+.mission-head h3{font-size:18px;margin-top:6px}
+.out{text-align:center;margin-top:14px}
+
+/* progress */
+.prog .row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.prog h2{font-size:19px;margin-top:2px}
+.pct{font-size:26px;font-weight:700;background:var(--g-violet);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bar{height:10px;border-radius:99px;background:#EAF2E5;overflow:hidden;margin-bottom:10px}
+.bar>i{display:block;height:100%;border-radius:99px;background:var(--g-violet);transition:width .5s}
+
+/* stage cards */
+.stage{display:flex;gap:14px;align-items:center;border-radius:22px;padding:18px;color:var(--ink);margin-bottom:14px;position:relative;overflow:hidden;box-shadow:var(--shadow-lg);border:0;width:100%;text-align:left}
+.stage::after{content:'';position:absolute;right:-30px;bottom:-40px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.45)}
+.stage.s1{background:var(--g-blue)} .stage.s2{background:var(--g-pink)} .stage.s3{background:var(--g-lime)}
+.stage.locked{background:#fff;color:var(--muted);box-shadow:var(--shadow)}
+.stage.locked::after{display:none}
+.stage .tile{width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.7);display:grid;place-items:center;font-size:25px;flex:none}
+.stage.locked .tile{background:#F1F5EE;filter:grayscale(1);opacity:.7}
+.stage .meta{flex:1;min-width:0;position:relative;z-index:1}
+.stage .t{font-size:17px;font-weight:700;line-height:1.3;margin:2px 0}
+.stage .d{font-size:13px;opacity:.92}
+.stage .pill{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.75);color:var(--violet);white-space:nowrap;position:relative;z-index:1}
+.stage.locked .pill{background:#F1F5EE;color:var(--muted)}
+
+/* fields */
+.field{margin-bottom:18px}
+.field:last-child{margin-bottom:0}
+.field label{display:block;font-weight:600;font-size:14.5px;margin-bottom:8px;line-height:1.45}
+.req{color:#E0577E}
+.help{font-size:12.5px;color:var(--muted);margin:-4px 0 8px}
+.input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:13px 15px;outline:none;transition:border-color .15s,box-shadow .15s;-webkit-appearance:none;appearance:none}
+.input::placeholder{color:#B8B6CC}
+.input:focus{border-color:#A6D77F;box-shadow:0 0 0 4px rgba(108,191,75,.15)}
+.input[readonly]{background:#F7F6FD;color:var(--ink2)}
+textarea.input{min-height:112px;resize:vertical;line-height:1.6}
+select.input{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238E8CA8' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 15px center;padding-right:42px}
+.field.err .input{border-color:#F59BB8;background:#FFF7FA}
+.field.err label{color:#D9467F}
+
+/* buttons */
+.btn{border:0;border-radius:18px;height:54px;padding:0 18px;font-weight:600;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;transition:transform .1s,opacity .2s}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--g-violet);color:#fff;box-shadow:0 10px 22px rgba(93,176,67,.28)}
+.btn-primary.is-off{background:#DCE8D5;box-shadow:none}
+.btn-ghost{background:#fff;color:var(--violet);box-shadow:var(--shadow)}
+.btn-danger{background:#F06F8E;color:#fff}
+.btn.sq{width:54px;flex:none;padding:0}
+.btn-text{border:0;background:none;color:var(--muted);font-size:13.5px;padding:12px;display:block;margin:18px auto 0;text-decoration:underline;text-underline-offset:3px}
+.btn-text.danger{color:#E0577E}
+.actionbar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:rgba(247,251,244,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.actionbar .inner{max-width:444px;margin:0 auto;display:flex;gap:10px}
+.actionbar .note{max-width:444px;margin:0 auto 8px;text-align:center;font-size:12.5px;color:var(--muted)}
+
+/* welcome */
+.welcome{min-height:calc(100vh - 170px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-top:30px}
+.welcome h1{font-size:44px;font-weight:700;letter-spacing:.03em;line-height:1.05;margin:18px 0 12px}
+.welcome h1 span{background:var(--g-violet);-webkit-background-clip:text;background-clip:text;color:transparent}
+.welcome p{color:var(--ink2);max-width:300px}
+.float{animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+
+/* checklist in hero */
+.checks{list-style:none;padding:0;margin:12px 0 0;position:relative;z-index:1}
+.checks li{display:flex;gap:10px;align-items:center;font-size:13.5px;padding:3px 0}
+.checks .c{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.8);display:grid;place-items:center;font-size:11px;flex:none;font-weight:700}
+.checks li.ok .c{background:#6CBF4B;color:#fff}
+
+/* idea list */
+.idea{background:#fff;border-radius:20px;box-shadow:var(--shadow);padding:16px;margin-bottom:12px;border:2px solid transparent;cursor:pointer}
+.idea.selected{border-color:#A6D77F;box-shadow:0 12px 28px rgba(93,176,67,.15)}
+.idea .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.idea .ttl{font-weight:600;font-size:15.5px;margin:10px 0 2px;line-height:1.45}
+.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.dots span{font-size:11px;padding:3px 8px;border-radius:8px;background:#F1F5EE;color:var(--muted);font-weight:600}
+.dots span.on{background:#E3F8EF;color:#1F9D6E}
+.sel-btn{border:0;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;background:#F1F5EE;color:var(--ink2);white-space:nowrap}
+.sel-btn.on{background:var(--g-violet);color:#fff}
+.sel-btn.off{opacity:.55}
+.add-card{width:100%;border:2px dashed #C6E3B3;background:rgba(255,255,255,.65);border-radius:20px;padding:20px;color:var(--violet);font-weight:600;display:flex;gap:8px;justify-content:center;align-items:center}
+.empty{text-align:center;padding:26px 10px 18px;color:var(--muted)}
+.empty .e{font-size:38px}
+
+/* mission tabs (date-picker style) */
+.mtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:16px 0}
+.mtab{border:0;background:#fff;border-radius:18px;padding:10px 2px 9px;text-align:center;box-shadow:var(--shadow);color:var(--ink2);position:relative;line-height:1.3}
+.mtab .n{font-size:11px;color:var(--muted)}
+.mtab .l{font-size:12.5px;font-weight:700;margin-top:2px}
+.mtab.active{background:var(--g-violet);color:#fff;box-shadow:0 10px 22px rgba(93,176,67,.3);transform:translateY(-2px)}
+.mtab.active .n{color:rgba(255,255,255,.85)}
+.mtab .ok{position:absolute;top:-6px;right:-4px;width:19px;height:19px;border-radius:50%;background:#34C38F;color:#fff;font-size:10.5px;display:none;place-items:center;border:2px solid var(--bg);font-weight:700}
+.mtab.done .ok{display:grid}
+.mrow{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.mtile{width:54px;height:54px;border-radius:18px;background:var(--violet-soft);display:grid;place-items:center;font-size:26px;flex:none}
+.mrow h3{font-size:18px;line-height:1.25}
+.q{font-weight:600;font-size:15.5px;margin-bottom:12px;line-height:1.5}
+.hint{background:#F1F8EC;border-radius:14px;padding:10px 12px;font-size:13px;color:var(--ink2);margin-bottom:12px}
+
+/* photos */
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ph{aspect-ratio:1;border-radius:16px;overflow:hidden;background:#EEF5EA;position:relative}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .x{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(31,46,35,.55);color:#fff;font-size:16px;line-height:1;display:grid;place-items:center}
+.ph.add{border:2px dashed #C6E3B3;background:#fff;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;color:var(--violet);cursor:pointer;font-size:12.5px;font-weight:600}
+.ph.loading img{opacity:.45;filter:blur(1px)}
+.ph.loading::after{content:'';position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;border:3px solid #fff;border-top-color:var(--violet);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* done */
+.done-hero{text-align:center;padding:34px 0 20px}
+.burst{width:104px;height:104px;margin:0 auto 16px;border-radius:34px;background:var(--g-violet);display:grid;place-items:center;font-size:50px;box-shadow:var(--shadow-lg);transform:rotate(-6deg)}
+.done-hero h1{font-size:30px;margin:6px 0}
+.done-sync{display:inline-block;margin-top:14px;font-size:13px;padding:8px 14px;border-radius:14px;background:#fff;box-shadow:var(--shadow);color:var(--ink2)}
+.done-sync.ok{color:#1F9D6E}
+.sum{margin-bottom:12px}
+.sum p,.sum h3{margin-top:6px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{text-align:center;padding:16px}
+.stat b{display:block;font-size:28px;background:var(--g-violet);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{font-size:12.5px;color:var(--muted)}
+.keep{margin-bottom:6px}
+.keep-btns{display:grid;gap:10px;margin-bottom:12px}
+.keep-btns .btn{height:50px;font-size:15px;border:1.5px solid var(--line);box-shadow:none}
+.rv{background:#fff;border-radius:20px;box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
+.rv summary{list-style:none;padding:15px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;font-weight:600;line-height:1.35}
+.rv summary::-webkit-details-marker{display:none}
+.rv summary .ico{width:38px;height:38px;border-radius:12px;background:var(--violet-soft);display:grid;place-items:center;flex:none;font-size:18px}
+.rv summary .sub{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+.rv summary .chev{margin-left:auto;color:var(--muted);transition:transform .2s;flex:none}
+.rv[open] summary .chev{transform:rotate(180deg)}
+.rv .body{padding:0 16px 12px}
+.qa{padding:11px 0;border-top:1px solid var(--line)}
+.qa .ql{font-size:12.5px;color:var(--violet);font-weight:600;margin-bottom:3px}
+.qa .an{white-space:pre-wrap;word-break:break-word}
+.mini-ph{display:flex;gap:8px;padding:10px 0 4px}
+.mini-ph img{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#EEF5EA}
+.badge{font-size:11px;font-weight:700;color:#fff;background:var(--g-violet);padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.copybox{width:100%;height:220px;font:inherit;font-size:13px;border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px}
+
+/* toast + modal */
+#toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,16px);background:#2B4A2F;color:#fff;padding:11px 16px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:100;max-width:88vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.modal-bg{position:fixed;inset:0;background:rgba(31,46,35,.35);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:90;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet{background:#fff;width:100%;max-width:480px;border-radius:28px 28px 0 0;padding:26px 20px calc(20px + env(safe-area-inset-bottom));animation:up .25s ease-out}
+.sheet h3{font-size:19px;margin-bottom:8px}
+.sheet p{margin-bottom:18px}
+.stack{display:grid;gap:10px}
+.spinner{width:38px;height:38px;margin:4px auto 14px;border-radius:50%;border:4px solid var(--violet-soft);border-top-color:var(--violet);animation:spin .8s linear infinite}
+@keyframes fade{from{opacity:0}} @keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(min-width:600px){.modal-bg{align-items:center}.sheet{border-radius:28px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<div id="modal"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* =========================================================
+   CONFIG — แก้ข้อความ/ค่าต่าง ๆ ได้ที่นี่
+   ========================================================= */
+const CONFIG = {
+  program: 'ADP#2',
+  eventName: 'AIS EEC',
+  minIdeas: 2,
+  maxPhotos: 3,
+  storageKey: 'ideaHunter_ADP2_v1',
+  // URL ของ Web app (/exec) — ใช้เมื่อนำไฟล์นี้ไปวางนอก Google เช่น GitHub Pages
+  apiUrl: 'https://script.google.com/macros/s/AKfycbwJnGd_oGM00Bm2azQ8wHDGCoBilTE2nUtddwj2SxpjndASOyD-z3LULUq8VsvRSf_f/exec',
+  defaultDepartments: ['Accounting', 'Branding', 'Business & Risk Analysis', 'Compliance & Investor Relations', 'Corporate Admin', 'Corporate Sustainability', 'Creative Media Design', 'Engineering', 'Executive Office', 'Financial Management & Support', 'Financial Operations', 'HR Data and Solution', 'Human Resources Management', 'Maintenance', 'Marketing Communications', 'Marketing Strategy Support', 'Material Planning', 'OHS & E', 'People Development', 'Procurement (1)', 'Procurement (2)', 'Product Planning', 'Production (1)', 'Production (2)', 'Production (3)', 'Quality Assurance', 'Sales (1) Fabricator & Construction', 'Sales (2) Factory', 'Sales (3) Dealer', 'Sales (4) Dealer', 'Sales Support & Management', 'Technical Product', 'Trade Credit Management', 'Transportation & Service', 'Warehouse (1)', 'Warehouse (2)', 'Warehouse (Rama 3)']
+};
+
+const MISSIONS = [
+  {key:'spot',  code:'2.1', name:'SPOT IT',  short:'SPOT',  icon:'🔍', th:'ค้นหาสิ่งที่น่าสนใจ',
+   q:'คุณพบเทคโนโลยี นวัตกรรม หรือแนวคิดอะไรที่น่าสนใจจากการศึกษาดูงาน?',
+   hint:'ตัวอย่าง: AI ช่วยวิเคราะห์ข้อมูล / Cloud ช่วยให้เข้าถึงข้อมูลได้จากหลายพื้นที่'},
+  {key:'think', code:'2.2', name:'THINK IT', short:'THINK', icon:'🧠', th:'คิดต่อว่าช่วยแก้ปัญหาอะไรได้',
+   q:'สิ่งที่คุณพบสามารถช่วยแก้ปัญหา หรือพัฒนาการทำงานด้านใดได้บ้าง?'},
+  {key:'apply', code:'2.3', name:'APPLY IT', short:'APPLY', icon:'🔧', th:'เชื่อมโยงกับการทำงานใน TMT',
+   q:'คุณคิดว่าเราสามารถนำแนวคิดนี้มาประยุกต์ใช้กับงานหรือหน่วยงานใดใน TMT ได้อย่างไร?'},
+  {key:'value', code:'2.4', name:'VALUE IT', short:'VALUE', icon:'💎', th:'มองเห็นคุณค่าที่จะเกิดขึ้น',
+   q:'หากนำแนวคิดนี้ไปใช้ จะช่วยสร้างประโยชน์อะไรให้กับองค์กร?'}
+];
+
+const FEEDBACK_QS = [
+  {key:'learn',   q:'คุณได้เรียนรู้หรือได้แนวคิดอะไรจากกิจกรรมในครั้งนี้บ้าง?'},
+  {key:'tech',    q:'คุณคิดว่าใน TMT ของเรา น่าจะมีการนำ Technology ใดไปใช้งานบ้าง?'},
+  {key:'like',    q:'สิ่งที่คุณชอบในกิจกรรมนี้'},
+  {key:'improve', q:'สิ่งที่คุณอยากให้กิจกรรมนี้นำไปพัฒนาเพิ่มเติม'},
+  {key:'other',   q:'คำแนะนำเพิ่มเติม (ถ้ามี)', optional:true}
+];
+
+const S1_KEYS = ['empId','name','dept','q1','q2'];
+const S1_QS = [
+  {key:'q1', q:'ปัจจุบันมีเรื่องอะไรในการทำงานที่อยากพัฒนาให้ดีขึ้น?'},
+  {key:'q2', q:'หากได้เรียนรู้เทคโนโลยีหรือแนวคิดใหม่จาก ' + CONFIG.eventName + ' อยากนำกลับมาพัฒนาเรื่องอะไร?'}
+];
+const SUBMIT_LABEL = 'ปิดภารกิจ · ส่งผลการล่าไอเดีย 🏹';
+
+/* =========================================================
+   Backend bridge (Google Apps Script or local preview)
+   ========================================================= */
+const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const MOCK = {
+  getDepartments: async () => CONFIG.defaultDepartments,
+  loadProgress: async id => { await sleep(500); const v = lsGet('mock_server_' + id); return v || null; },
+  saveProgress: async s => {
+    await sleep(600);
+    if (navigator.onLine === false) throw new Error('offline');
+    const prev = lsGet('mock_server_' + s.empId);
+    if (prev && ((prev.updatedAt||0) > (s.updatedAt||0) || (prev.status==='submitted' && s.status!=='submitted'))) return {ok:true, newer:prev};
+    lsSet('mock_server_' + s.empId, s); return {ok:true, savedAt:s.updatedAt};
+  },
+  uploadPhoto: async (empId, dataUrl) => { await sleep(800); return {id:'m' + Date.now(), url:'#', thumb:dataUrl}; },
+  emailSummary: async () => { await sleep(800); return {ok:true, preview:true}; }
+};
+const USE_API = !IS_GAS && /^https:\/\//.test(CONFIG.apiUrl || '') && location.protocol === 'https:';
+function call(fn, ...args){
+  if (USE_API){
+    const body = JSON.stringify({fn:fn, args:args});
+    return fetch(CONFIG.apiUrl, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:body,
+                                 redirect:'follow', keepalive: body.length < 60000})
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(j => { if (!j.ok) throw new Error(j.error || 'API error'); return j.data; });
+  }
+  if (!IS_GAS) return MOCK[fn](...args);
+  return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args));
+}
+
+/* =========================================================
+   State + local persistence
+   ========================================================= */
+const KEY = CONFIG.storageKey, KEY_UI = KEY + '_ui', KEY_DEPT = KEY + '_depts';
+function lsGet(k){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e){ return null; } }
+function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
+function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
+
+function newState(){
+  return {v:1, empId:'', name:'', dept:'', q1:'', q2:'', idConfirmed:false,
+          ideas:[], selectedIdeaId:null, feedback:{}, status:'draft', submittedAt:null,
+          updatedAt:0, syncedAt:0};
+}
+let S = Object.assign(newState(), lsGet(KEY) || {});
+let UI = Object.assign({view:'welcome', ideaId:null, mission:0}, lsGet(KEY_UI) || {});
+let DEPTS = lsGet(KEY_DEPT) || CONFIG.defaultDepartments;
+const PREVIEW = {};   // photo id -> local dataURL (this session only)
+const UPLOADING = {}; // temp id -> {ideaId, src}
+
+let localTimer, syncTimer, retryTimer, syncing = false, again = false, SYNC = 'idle';
+
+function saveLocal(){
+  clearTimeout(localTimer);
+  const ok = lsSet(KEY, S); lsSet(KEY_UI, UI);
+  if (!ok) toast('พื้นที่จัดเก็บในเครื่องเต็ม — กรุณาเชื่อมต่ออินเทอร์เน็ต');
+}
+function isDirty(){ return S.idConfirmed && (S.updatedAt || 0) > (S.syncedAt || 0); }
+function touch(){
+  S.updatedAt = Date.now();
+  clearTimeout(localTimer); localTimer = setTimeout(saveLocal, 250);
+  if (S.idConfirmed){ setSync('syncing'); clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 2000); }
+  else setSync('local');
+}
+function payload(){ const p = JSON.parse(JSON.stringify(S)); delete p.syncedAt; return p; }
+
+async function syncNow(){
+  clearTimeout(syncTimer);
+  if (!S.idConfirmed){ setSync('local'); return; }
+  if (!isDirty()){ setSync('synced'); return; }
+  if (syncing){ again = true; return; }
+  if (navigator.onLine === false){ setSync('offline'); return; }
+  syncing = true; setSync('syncing');
+  const sentAt = S.updatedAt;
+  try {
+    const r = await call('saveProgress', payload());
+    if (r && r.newer && (r.newer.updatedAt || 0) >= S.updatedAt){
+      S = Object.assign(newState(), r.newer); S.syncedAt = S.updatedAt; saveLocal(); render();
+      toast('อัปเดตเป็นข้อมูลล่าสุดจากอีกอุปกรณ์');
+    } else {
+      S.syncedAt = Math.max(S.syncedAt || 0, sentAt); saveLocal();
+    }
+    setSync(isDirty() ? 'syncing' : 'synced');
+  } catch(err){
+    console.warn('sync failed', err);
+    setSync('offline');
+    clearTimeout(retryTimer); retryTimer = setTimeout(syncNow, 15000);
+  } finally {
+    syncing = false;
+    if ((again || isDirty()) && SYNC !== 'offline'){ again = false; clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 1200); }
+  }
+}
+
+function setSync(st){
+  if (st) SYNC = st;
+  const map = {synced:'บันทึกแล้ว', syncing:'กำลังบันทึก…', offline:'ออฟไลน์ · เก็บในเครื่อง', local:'บันทึกในเครื่อง', idle:'พร้อมใช้งาน'};
+  const el = document.getElementById('syncChip');
+  if (el){ el.className = 'chip ' + SYNC; el.innerHTML = '<span class="dot"></span>' + (map[SYNC] || map.idle); }
+  const d = document.getElementById('doneSync');
+  if (d){
+    const ok = SYNC === 'synced';
+    d.className = 'done-sync' + (ok ? ' ok' : '');
+    d.textContent = ok ? '✓ ส่งข้อมูลถึงทีมงานเรียบร้อยแล้ว'
+      : (SYNC === 'offline' ? '⏳ ยังไม่มีสัญญาณ — ระบบจะส่งให้อัตโนมัติเมื่อกลับมาออนไลน์' : '⏳ กำลังส่งข้อมูล…');
+  }
+}
+
+/* =========================================================
+   Helpers
+   ========================================================= */
+const $ = (s, el) => (el || document).querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const filled = v => String(v == null ? '' : v).trim().length > 0;
+const ideaDone = i => MISSIONS.every(m => filled(i[m.key]));
+const completeIdeas = () => S.ideas.filter(ideaDone);
+const selectedIdea = () => S.ideas.find(i => i.id === S.selectedIdeaId && ideaDone(i));
+const stage1Done = () => S1_KEYS.every(k => filled(S[k])) && S.idConfirmed;
+const stage2Done = () => completeIdeas().length >= CONFIG.minIdeas && !!selectedIdea();
+const curIdea = () => S.ideas.find(i => i.id === UI.ideaId);
+const firstName = () => (String(S.name || '').trim().split(/\s+/)[0]) || '';
+const ideaTitle = i => filled(i.title) ? i.title : (filled(i.spot) ? i.spot : 'ไอเดียใหม่ (ยังไม่ได้กรอก)');
+
+function getField(path){
+  const [a, b] = path.split('.');
+  if (a === 'idea'){ const i = curIdea(); return i ? i[b] : ''; }
+  return b ? (S[a] || {})[b] : S[a];
+}
+function setField(path, val){
+  const [a, b] = path.split('.');
+  if (a === 'idea'){ const i = curIdea(); if (!i) return; i[b] = val; }
+  else if (b){ S[a] = S[a] || {}; S[a][b] = val; }
+  else S[a] = val;
+  touch();
+  if (a === 'idea'){ const t = document.querySelector('.mtab[data-key="' + b + '"]'); if (t) t.classList.toggle('done', filled(val)); }
+}
+
+let toastT;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function modal(html){ const m = $('#modal'); m.innerHTML = '<div class="modal-bg"><div class="sheet">' + html + '</div></div>'; return m; }
+function closeModal(){ $('#modal').innerHTML = ''; }
+function confirmModal(o){
+  return new Promise(res => {
+    const m = modal('<h3>' + esc(o.title) + '</h3><p class="muted">' + esc(o.text) + '</p><div class="stack">' +
+      '<button class="btn ' + (o.danger ? 'btn-danger' : 'btn-primary') + '" data-r="1">' + esc(o.ok || 'ตกลง') + '</button>' +
+      '<button class="btn btn-ghost" data-r="0">' + esc(o.cancel || 'ยกเลิก') + '</button></div>');
+    m.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { closeModal(); res(b.dataset.r === '1'); });
+  });
+}
+function promptModal(o){
+  return new Promise(res => {
+    const m = modal('<h3>' + esc(o.title) + '</h3><p class="muted">' + esc(o.text) + '</p>' +
+      '<div class="field"><input class="input" id="pmIn" type="' + (o.type || 'text') + '" value="' + esc(o.value || '') + '" placeholder="' + esc(o.ph || '') + '" autocomplete="' + (o.type === 'email' ? 'email' : 'off') + '" autocapitalize="off"></div>' +
+      '<div class="stack"><button class="btn btn-primary" data-r="1">' + esc(o.ok || 'ตกลง') + '</button>' +
+      '<button class="btn btn-ghost" data-r="0">ยกเลิก</button></div>');
+    const inp = $('#pmIn', m); setTimeout(() => inp.focus(), 100);
+    m.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const v = inp.value.trim(); closeModal(); res(b.dataset.r === '1' ? v : null); });
+  });
+}
+function loading(text){ modal('<div class="spinner"></div><p class="muted" style="text-align:center;margin:0">' + esc(text) + '</p>'); }
+
+function markErrors(paths){
+  paths.forEach(p => { const f = document.querySelector('.field[data-field="' + p + '"]'); if (f) f.classList.add('err'); });
+  const first = document.querySelector('.field.err');
+  if (first) first.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+/* field builders */
+function fText(path, label, o){
+  o = o || {}; const req = o.req !== false;
+  return '<div class="field" data-field="' + path + '"><label>' + label + (req ? ' <span class="req">*</span>' : '') + '</label>' +
+    (o.help ? '<div class="help">' + o.help + '</div>' : '') +
+    '<input class="input" type="text" data-path="' + path + '" value="' + esc(getField(path)) + '" placeholder="' + esc(o.ph || '') + '" ' + (o.attrs || '') + '></div>';
+}
+function fArea(path, label, o){
+  o = o || {}; const req = o.req !== false;
+  return '<div class="field" data-field="' + path + '">' + (label ? '<label>' + label + (req ? ' <span class="req">*</span>' : '') + '</label>' : '') +
+    '<textarea class="input" data-path="' + path + '" rows="' + (o.rows || 4) + '" placeholder="' + esc(o.ph || 'พิมพ์คำตอบของคุณ…') + '">' + esc(getField(path)) + '</textarea></div>';
+}
+function fSelect(path, label, opts){
+  const v = getField(path); const list = opts.slice(); if (v && list.indexOf(v) < 0) list.unshift(v);
+  return '<div class="field" data-field="' + path + '"><label>' + label + ' <span class="req">*</span></label>' +
+    '<select class="input" data-path="' + path + '"><option value="" disabled ' + (v ? '' : 'selected') + '>เลือกแผนก</option>' +
+    list.map(x => '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></div>';
+}
+
+/* icons + art */
+const ICON = {
+  back:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  plus:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  cam:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>'
+};
+const HERO_ART = '<svg class="float" width="210" height="190" viewBox="0 0 220 200" aria-hidden="true"><defs>' +
+  '<linearGradient id="gv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D3EFA6"/><stop offset="1" stop-color="#7CC655"/></linearGradient>' +
+  '<linearGradient id="gp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#DDF5E7"/><stop offset="1" stop-color="#7DD0A2"/></linearGradient>' +
+  '<linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F1FAD6"/><stop offset="1" stop-color="#BBDD62"/></linearGradient>' +
+  '<linearGradient id="gy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF0B8"/><stop offset="1" stop-color="#FFC24D"/></linearGradient>' +
+  '<radialGradient id="glow"><stop offset="0" stop-color="#E0F3D2"/><stop offset="1" stop-color="#E0F3D2" stop-opacity="0"/></radialGradient></defs>' +
+  '<circle cx="110" cy="112" r="92" fill="url(#glow)"/>' +
+  '<rect x="38" y="140" width="144" height="28" rx="11" fill="url(#gv)"/><rect x="38" y="160" width="144" height="8" rx="4" fill="#4E9E33" opacity=".3"/>' +
+  '<g transform="rotate(-5 110 128)"><rect x="48" y="114" width="126" height="27" rx="11" fill="url(#gb)"/><rect x="58" y="122" width="60" height="4" rx="2" fill="#fff" opacity=".6"/></g>' +
+  '<g transform="rotate(4 110 100)"><rect x="44" y="88" width="132" height="27" rx="11" fill="url(#gp)"/><rect x="128" y="96" width="36" height="4" rx="2" fill="#fff" opacity=".6"/></g>' +
+  '<circle cx="110" cy="48" r="25" fill="url(#gy)"/><circle cx="101" cy="40" r="6" fill="#fff" opacity=".7"/>' +
+  '<rect x="100" y="70" width="20" height="13" rx="5" fill="#A7CF92"/>' +
+  '<g stroke="#FFC24D" stroke-width="4" stroke-linecap="round"><path d="M110 9v7"/><path d="M71 48h7"/><path d="M142 48h7"/><path d="M82 21l5 5"/><path d="M138 21l-5 5"/></g>' +
+  '<path d="M186 70l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#A6D77F"/><path d="M34 72l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#9FDCC0"/></svg>';
+
+/* =========================================================
+   Views
+   ========================================================= */
+function topbar(title, back){
+  return '<header class="topbar">' + (back ? '<button class="icon-btn" data-action="go" data-to="' + back + '" aria-label="ย้อนกลับ">' + ICON.back + '</button>' : '') +
+    '<div class="tb-title">' + title + '</div><div id="syncChip" class="chip"></div></header>';
+}
+function actionbar(inner, note){
+  return '<div class="actionbar">' + (note ? '<div class="note">' + note + '</div>' : '') + '<div class="inner">' + inner + '</div></div>';
+}
+
+const VIEWS = {
+  welcome(){
+    return '<div class="wrap"><div class="welcome">' + HERO_ART +
+      '<span class="tag">' + CONFIG.program + ' · STUDY VISIT @ ' + esc(CONFIG.eventName) + '</span>' +
+      '<h1>IDEA<br><span>HUNTER</span></h1>' +
+      '<p>ออกล่าไอเดียจากการศึกษาดูงาน แล้วนำกลับมาพัฒนาการทำงานที่ TMT</p></div></div>' +
+      actionbar('<div class="stack" style="width:100%"><button class="btn btn-primary" data-action="go" data-to="stage1">เริ่มภารกิจ →</button>' +
+        '<button class="btn btn-ghost" data-action="resume">เคยเริ่มแล้ว? ทำต่อด้วยรหัสพนักงาน</button></div>');
+  },
+
+  home(){
+    const s1 = stage1Done(), s2 = stage2Done(), ci = completeIdeas().length, sel = selectedIdea();
+    const steps = [s1, ci >= 1, ci >= 2, !!sel, false];
+    const pct = Math.round(steps.filter(Boolean).length / steps.length * 100);
+    const fn = firstName();
+    const hint = !s1 ? 'เริ่มจาก Stage 1 — กำหนดภารกิจการเรียนรู้ของคุณ'
+      : ci < CONFIG.minIdeas ? 'ล่าไอเดียอีก ' + (CONFIG.minIdeas - ci) + ' ไอเดีย ให้ครบ 4 Mission'
+      : !sel ? 'เลือก 1 ไอเดียที่นำมาประยุกต์ใช้กับ TMT ได้'
+      : 'อีกขั้นเดียว! ให้ Feedback แล้วส่งผลการล่าไอเดีย 🏹';
+    const card = (n, cls, icon, title, desc, pill, locked) =>
+      '<button class="stage ' + cls + (locked ? ' locked' : '') + '" data-action="stage" data-n="' + n + '" data-locked="' + (locked ? 1 : 0) + '">' +
+      '<div class="tile">' + icon + '</div><div class="meta"><div class="eyebrow">STAGE ' + n + '</div><div class="t">' + title + '</div><div class="d">' + desc + '</div></div>' +
+      '<div class="pill">' + pill + '</div></button>';
+    return '<div class="wrap"><header class="topbar"><div class="avatar">' + esc((fn.charAt(0) || 'I').toUpperCase()) + '</div>' +
+      '<div class="hello"><div class="muted sm">สวัสดี 👋</div><div class="b">' + esc(fn || 'Idea Hunter') + '</div></div><div id="syncChip" class="chip"></div></header>' +
+      '<div class="card prog"><div class="row"><div><div class="eyebrow v">' + CONFIG.program + ' · ' + esc(CONFIG.eventName) + '</div><h2>ภารกิจ Idea Hunter</h2></div><div class="pct">' + pct + '%</div></div>' +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div><div class="muted sm">' + hint + '</div></div>' +
+      '<div class="sec"><h3>ภารกิจของคุณ</h3><span class="muted sm">3 Stages</span></div>' +
+      card(1, 's1', '🎯', 'Set Your Mission', 'กำหนดสิ่งที่อยากเรียนรู้', s1 ? 'เสร็จแล้ว ✓' : 'เริ่มเลย', false) +
+      card(2, 's2', '💡', 'Idea Hunter Card', 'ล่าไอเดียระหว่างดูงาน', !s1 ? '🔒' : (s2 ? 'ครบแล้ว ✓' : ci + '/' + CONFIG.minIdeas + ' ไอเดีย'), !s1) +
+      card(3, 's3', '💬', 'Review & Feedback', 'ทบทวนและส่งผลการล่า', !s2 ? '🔒' : 'พร้อมส่ง', !s2) +
+      '<button class="btn-text" data-action="switchUser">ไม่ใช่คุณ? เปลี่ยนผู้ใช้</button></div>';
+  },
+
+  stage1(){
+    const locked = S.idConfirmed;
+    return '<div class="wrap">' + topbar('Stage 1', 'home') +
+      '<div class="hero-card bg-blue"><div class="eyebrow">STAGE 1</div><h2>Set Your Mission</h2><p>กำหนดสิ่งที่อยากเรียนรู้และประเด็นที่อยากค้นหาก่อนเดินทาง</p></div>' +
+      '<div class="mission-head"><span class="tag">MISSION 1.1</span><h3>My Idea Hunter Mission</h3></div>' +
+      '<div class="card">' +
+        fText('empId', 'รหัสพนักงาน', {ph:'เช่น 650123', attrs:(locked ? 'readonly' : '') + ' autocomplete="off" autocapitalize="off"', help: locked ? 'ยืนยันรหัสแล้ว — หากต้องการเปลี่ยน ใช้ “เปลี่ยนผู้ใช้” ที่หน้าหลัก' : ''}) +
+        fText('name', 'ชื่อ–นามสกุล', {ph:'ชื่อ นามสกุล', attrs:'autocomplete="name"'}) +
+        fSelect('dept', 'แผนก', DEPTS) +
+        fArea('q1', 'ปัจจุบันมีเรื่องอะไรในการทำงานที่อยากพัฒนาให้ดีขึ้น?') +
+        fArea('q2', 'หากได้เรียนรู้เทคโนโลยีหรือแนวคิดใหม่จาก ' + esc(CONFIG.eventName) + ' อยากนำกลับมาพัฒนาเรื่องอะไร?') +
+      '</div><div class="out muted sm">Output: Personal Learning Mission</div></div>' +
+      actionbar('<button class="btn btn-primary" data-action="s1next">' + (stage1Done() ? 'ไปที่ Stage 2 →' : 'บันทึก & ไปต่อ Stage 2 →') + '</button>');
+  },
+
+  stage2(){
+    const ci = completeIdeas().length, sel = selectedIdea();
+    const ck = (ok, t) => '<li class="' + (ok ? 'ok' : '') + '"><span class="c">' + (ok ? '✓' : '') + '</span>' + t + '</li>';
+    const list = S.ideas.length ? S.ideas.map((i, k) => {
+      const done = ideaDone(i), isSel = sel && sel.id === i.id;
+      return '<div class="idea' + (isSel ? ' selected' : '') + '" data-action="openIdea" data-id="' + i.id + '">' +
+        '<div class="top"><span class="tag">IDEA #' + (k + 1) + '</span>' +
+        '<button class="sel-btn' + (isSel ? ' on' : '') + (done ? '' : ' off') + '" data-action="select" data-id="' + i.id + '">' + (isSel ? '★ ไอเดียที่เลือก' : '☆ เลือกไอเดียนี้') + '</button></div>' +
+        '<div class="ttl clamp">' + esc(ideaTitle(i)) + '</div>' +
+        '<div class="dots">' + MISSIONS.map(m => '<span class="' + (filled(i[m.key]) ? 'on' : '') + '">' + (filled(i[m.key]) ? '✓ ' : '') + m.short + '</span>').join('') +
+        ((i.photos || []).length ? '<span>📷 ' + i.photos.length + '</span>' : '') + '</div></div>';
+    }).join('') : '<div class="empty"><div class="e">🔍</div><div>ยังไม่มีไอเดีย — ระหว่างฟังบรรยาย ชม Exhibition หรือ Q&A<br>เจออะไรน่าสนใจ กดเพิ่มไอเดียได้เลย</div></div>';
+    const note = stage2Done() ? '' : (ci < CONFIG.minIdeas ? 'ต้องมี Idea Card ครบ 4 Mission อย่างน้อย ' + CONFIG.minIdeas + ' ไอเดีย' : 'กด ☆ เพื่อเลือก 1 ไอเดียที่จะนำมาใช้กับ TMT');
+    return '<div class="wrap">' + topbar('Stage 2', 'home') +
+      '<div class="hero-card bg-pink"><div class="eyebrow">STAGE 2</div><h2>Idea Hunter Card</h2><p>สำรวจสิ่งที่น่าสนใจระหว่างรับฟังบรรยาย Exhibition Tour และ Q&A</p>' +
+      '<ul class="checks">' + ck(ci >= CONFIG.minIdeas, 'ค้นหาอย่างน้อย ' + CONFIG.minIdeas + ' ไอเดีย (' + ci + '/' + CONFIG.minIdeas + ')') +
+      ck(ci >= 1, 'บันทึกสิ่งที่เรียนรู้ครบ 4 Mission ต่อไอเดีย') + ck(!!sel, 'เลือก 1 ไอเดียที่นำมาประยุกต์ใช้กับ TMT ได้') + '</ul></div>' +
+      '<div class="sec"><h3>ไอเดียของฉัน</h3><span class="muted sm">' + S.ideas.length + ' ไอเดีย</span></div>' + list +
+      '<button class="add-card" data-action="addIdea">' + ICON.plus + 'เพิ่มไอเดียใหม่</button>' +
+      '<div class="out muted sm">Output: Idea Hunter Card + Selected Idea</div></div>' +
+      actionbar('<button class="btn btn-primary' + (stage2Done() ? '' : ' is-off') + '" data-action="s2next">ไปต่อ Stage 3 →</button>', note);
+  },
+
+  idea(){
+    const i = curIdea(), idx = S.ideas.indexOf(i) + 1, k = UI.mission || 0, m = MISSIONS[k];
+    return '<div class="wrap">' + topbar('IDEA #' + idx, 'stage2') +
+      '<div class="card">' + fText('idea.title', 'ชื่อไอเดีย', {req:false, ph:'ตั้งชื่อสั้น ๆ เช่น AI วิเคราะห์ข้อมูลการผลิต'}) + '</div>' +
+      '<div class="mtabs">' + MISSIONS.map((mm, j) =>
+        '<button class="mtab' + (j === k ? ' active' : '') + (filled(i[mm.key]) ? ' done' : '') + '" data-action="mission" data-k="' + j + '" data-key="' + mm.key + '">' +
+        '<span class="ok">✓</span><div class="n">' + mm.code + '</div><div class="l">' + mm.short + '</div></button>').join('') + '</div>' +
+      '<div class="card"><div class="mrow"><div class="mtile">' + m.icon + '</div><div><div class="eyebrow v">MISSION ' + m.code + '</div><h3>' + m.name + '</h3><div class="muted sm">' + m.th + '</div></div></div>' +
+      '<div class="q">' + m.q + '</div>' + (m.hint ? '<div class="hint">💡 ' + m.hint + '</div>' : '') +
+      fArea('idea.' + m.key, '', {rows:6}) + '</div>' +
+      '<div class="sec"><h3>รูปประกอบ <span class="muted sm" style="font-weight:400">(ไม่บังคับ)</span></h3><span class="muted sm" id="phCount"></span></div>' +
+      '<div class="photos" id="photos"></div><input type="file" id="fileIn" accept="image/*" hidden>' +
+      '<button class="btn-text danger" data-action="delIdea">ลบไอเดียนี้</button></div>' +
+      actionbar((k > 0 ? '<button class="btn btn-ghost sq" data-action="mission" data-k="' + (k - 1) + '" aria-label="Mission ก่อนหน้า">' + ICON.back + '</button>' : '') +
+        (k < 3 ? '<button class="btn btn-primary" data-action="mission" data-k="' + (k + 1) + '">Mission ถัดไป →</button>'
+               : '<button class="btn btn-primary" data-action="ideaSave">บันทึก Idea Card ✓</button>'));
+  },
+
+  stage3(){
+    return '<div class="wrap">' + topbar('Stage 3', 'home') +
+      '<div class="hero-card bg-violet"><div class="eyebrow">STAGE 3</div><h2>Review & Feedback</h2><p>เราแค่อยากให้คุณได้ลองสัมผัสประสบการณ์การเรียนรู้ใหม่ ๆ เพื่อเป็นการพัฒนาและปรับปรุงอย่างต่อเนื่อง ช่วยให้คำแนะนำกับเราเพิ่มเติมนะ</p></div>' +
+      '<div class="card">' + FEEDBACK_QS.map(q => fArea('feedback.' + q.key, q.q, {req:!q.optional, rows:3})).join('') + '</div></div>' +
+      actionbar('<button class="btn btn-primary" data-action="submit">' + SUBMIT_LABEL + '</button>');
+  },
+
+  done(){
+    const sel = S.ideas.find(i => i.id === S.selectedIdeaId);
+    const chev = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>';
+    const qa = (q, a) => '<div class="qa"><div class="ql">' + esc(q) + '</div><div class="an">' + (filled(a) ? esc(a) : '<span class="muted">-</span>') + '</div></div>';
+    const sec = (ico, title, sub, body) => '<details class="rv"><summary><span class="ico">' + ico + '</span><span>' + title + '<span class="sub">' + sub + '</span></span>' + chev + '</summary><div class="body">' + body + '</div></details>';
+    const review =
+      sec('🎯', 'Stage 1 · My Idea Hunter Mission', 'Personal Learning Mission',
+        qa('ชื่อ – แผนก', S.name + ' · ' + S.dept + ' (รหัส ' + S.empId + ')') + S1_QS.map(x => qa(x.q, S[x.key])).join('')) +
+      S.ideas.map((i, k) => sec('💡', 'IDEA #' + (k + 1) + (i.id === S.selectedIdeaId ? '<span class="badge">★ Selected</span>' : ''), esc(ideaTitle(i)),
+        MISSIONS.map(m => qa(m.code + ' ' + m.name + ' — ' + m.q, i[m.key])).join('') +
+        ((i.photos || []).length ? '<div class="mini-ph">' + i.photos.map(p => '<a href="' + esc(p.url) + '" target="_blank" rel="noopener"><img src="' + esc(PREVIEW[p.id] || p.thumb) + '" alt="" onerror="this.style.opacity=0"></a>').join('') + '</div>' : ''))).join('') +
+      sec('💬', 'Stage 3 · Review & Feedback', 'ความคิดเห็นของฉัน', FEEDBACK_QS.map(x => qa(x.q, (S.feedback || {})[x.key])).join(''));
+    return '<div class="wrap"><div class="done-hero"><div class="burst">🏆</div><div class="eyebrow v">MISSION COMPLETE</div>' +
+      '<h1>ภารกิจสำเร็จ!</h1><p class="muted">ขอบคุณ' + (firstName() ? ' คุณ' + esc(firstName()) : '') + ' ที่ร่วม Hunter Idea ไปกับเรา</p><div id="doneSync" class="done-sync"></div></div>' +
+      '<div class="card sum"><div class="eyebrow v">🎯 Personal Learning Mission</div><p>' + esc(S.q2) + '</p></div>' +
+      (sel ? '<div class="card sum"><div class="eyebrow v">★ Selected Idea</div><h3>' + esc(ideaTitle(sel)) + '</h3><p class="muted sm">' + esc(sel.value) + '</p></div>' : '') +
+      '<div class="stats"><div class="card stat"><b>' + S.ideas.length + '</b><span>ไอเดียที่ล่าได้</span></div>' +
+      '<div class="card stat"><b>' + completeIdeas().length + '</b><span>Idea Card ครบ 4 Mission</span></div></div>' +
+      '<div class="sec"><h3>เก็บผลการล่าไว้ใช้ต่อ</h3></div>' +
+      '<div class="card keep"><div class="keep-btns">' +
+        '<button class="btn btn-ghost" data-action="copyAll">📋 คัดลอกคำตอบทั้งหมด</button>' +
+        '<button class="btn btn-ghost" data-action="emailMe">✉️ ส่งคำตอบเข้าอีเมลของฉัน</button></div>' +
+        '<p class="muted sm">กลับมาดูได้ทุกเมื่อด้วยการสแกน QR เดิมบนมือถือเครื่องนี้ หรือกด “ทำต่อด้วยรหัสพนักงาน” บนเครื่องอื่น</p></div>' +
+      '<div class="sec"><h3>คำตอบทั้งหมดของฉัน</h3><span class="muted sm">แตะเพื่อเปิดดู</span></div>' + review + '</div>';
+  }
+};
+
+function render(){
+  let v = UI.view;
+  if (S.status === 'submitted') v = 'done';
+  else if (v === 'welcome' && S.idConfirmed) v = 'home';
+  else if ((v === 'stage2' || v === 'idea' || v === 'stage3') && !stage1Done()) v = 'stage1';
+  else if (v === 'stage3' && !stage2Done()) v = 'stage2';
+  if (v === 'idea' && !curIdea()) v = 'stage2';
+  if (!VIEWS[v]) v = 'welcome';
+  UI.view = v;
+  $('#app').innerHTML = VIEWS[v]();
+  if (v === 'idea') renderPhotos();
+  setSync();
+}
+function go(view, opts){
+  UI.view = view; Object.assign(UI, opts || {});
+  lsSet(KEY_UI, UI); render(); window.scrollTo(0, 0);
+}
+
+/* =========================================================
+   Photos
+   ========================================================= */
+function renderPhotos(){
+  const i = curIdea(), box = $('#photos'); if (!i || !box) return;
+  const photos = i.photos || [];
+  const ups = Object.keys(UPLOADING).filter(k => UPLOADING[k].ideaId === i.id);
+  let h = photos.map(p => '<div class="ph"><img src="' + esc(PREVIEW[p.id] || p.thumb) + '" alt="" loading="lazy" onerror="this.style.opacity=0"><button class="x" data-action="delPhoto" data-id="' + esc(p.id) + '" aria-label="ลบรูป">×</button></div>').join('');
+  h += ups.map(k => '<div class="ph loading"><img src="' + UPLOADING[k].src + '" alt=""></div>').join('');
+  if (photos.length + ups.length < CONFIG.maxPhotos) h += '<label class="ph add" for="fileIn">' + ICON.cam + 'เพิ่มรูป</label>';
+  box.innerHTML = h;
+  $('#phCount').textContent = photos.length + '/' + CONFIG.maxPhotos;
+}
+function compressImage(file, max, q){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', q));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('bad image')); };
+    img.src = url;
+  });
+}
+async function addPhoto(file){
+  const i = curIdea(); if (!i) return;
+  i.photos = i.photos || [];
+  if (navigator.onLine === false){ toast('ต้องเชื่อมต่ออินเทอร์เน็ตเพื่ออัปโหลดรูป (ข้อความยังพิมพ์ต่อได้ตามปกติ)'); return; }
+  let dataUrl;
+  try { dataUrl = await compressImage(file, (IS_GAS || USE_API) ? 1280 : 640, (IS_GAS || USE_API) ? 0.75 : 0.6); }
+  catch(e){ toast('ไม่สามารถอ่านไฟล์รูปนี้ได้'); return; }
+  const tmp = 't' + Date.now(); UPLOADING[tmp] = {ideaId:i.id, src:dataUrl}; renderPhotos();
+  try {
+    const r = await call('uploadPhoto', S.empId, dataUrl, S.empId + '_' + i.id + '_' + Date.now() + '.jpg');
+    PREVIEW[r.id] = dataUrl;
+    i.photos.push({id:r.id, url:r.url, thumb:r.thumb}); touch();
+  } catch(e){ toast('อัปโหลดรูปไม่สำเร็จ ลองใหม่อีกครั้ง'); }
+  delete UPLOADING[tmp]; renderPhotos();
+}
+
+function summaryText(){
+  const L = [], f = S.feedback || {};
+  L.push('💡 IDEA HUNTER · ' + CONFIG.program + ' (' + CONFIG.eventName + ')');
+  L.push(S.name + ' | รหัส ' + S.empId + ' | ' + S.dept, '');
+  L.push('🎯 STAGE 1 · My Idea Hunter Mission');
+  S1_QS.forEach(x => L.push('• ' + x.q, '  ' + (S[x.key] || '-')));
+  L.push('', '💡 STAGE 2 · Idea Hunter Cards');
+  S.ideas.forEach((i, k) => {
+    L.push('', '[IDEA #' + (k + 1) + '] ' + ideaTitle(i) + (i.id === S.selectedIdeaId ? '  ★ Selected Idea' : ''));
+    MISSIONS.forEach(m => L.push(m.code + ' ' + m.name + ': ' + (i[m.key] || '-')));
+    (i.photos || []).forEach((p, j) => { if (p.url && p.url !== '#') L.push('📷 รูป ' + (j + 1) + ': ' + p.url); });
+  });
+  L.push('', '💬 STAGE 3 · Review & Feedback');
+  FEEDBACK_QS.forEach(x => L.push('• ' + x.q, '  ' + (f[x.key] || '-')));
+  return L.join('\n');
+}
+async function copyText(text){
+  try { if (navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(text); return true; } } catch(e){}
+  try {
+    const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy'); document.body.removeChild(ta); return ok;
+  } catch(e){ return false; }
+}
+
+/* =========================================================
+   Actions
+   ========================================================= */
+const ACTIONS = {
+  go: a => go(a.dataset.to),
+  stage: a => {
+    if (a.dataset.locked === '1') return toast('ทำ Stage ก่อนหน้าให้เสร็จก่อนนะ');
+    go('stage' + a.dataset.n);
+  },
+  async resume(){
+    const id = await promptModal({title:'ทำต่อจากเครื่องอื่น', text:'กรอกรหัสพนักงานเพื่อโหลดข้อมูลที่บันทึกไว้', ph:'รหัสพนักงาน', ok:'โหลดข้อมูล'});
+    if (!id) return;
+    loading('กำลังโหลดข้อมูล…');
+    try {
+      const found = await call('loadProgress', id); closeModal();
+      if (!found){ toast('ไม่พบข้อมูลของรหัสนี้ — เริ่มภารกิจใหม่ได้เลย'); return; }
+      S = Object.assign(newState(), found); S.syncedAt = S.updatedAt; saveLocal();
+      toast('โหลดข้อมูลเรียบร้อย ✓'); go('home');
+    } catch(e){ closeModal(); toast('เชื่อมต่อไม่สำเร็จ กรุณาลองใหม่'); }
+  },
+  async s1next(){
+    const miss = S1_KEYS.filter(k => !filled(S[k]));
+    if (miss.length){ markErrors(miss); toast('กรุณากรอกข้อมูลให้ครบ'); return; }
+    S.empId = String(S.empId).trim();
+    if (!S.idConfirmed){
+      if (navigator.onLine !== false){
+        loading('กำลังตรวจสอบรหัสพนักงาน…');
+        let found = null;
+        try { found = await call('loadProgress', S.empId); } catch(e){}
+        closeModal();
+        if (found && found.updatedAt){
+          const useOld = await confirmModal({title:'พบข้อมูลเดิมของรหัสนี้',
+            text:'มีข้อมูลของ ' + (found.name || S.empId) + ' บันทึกไว้แล้ว ต้องการทำต่อจากข้อมูลเดิมหรือไม่?',
+            ok:'ทำต่อจากข้อมูลเดิม', cancel:'เริ่มใหม่ (แทนที่ข้อมูลเดิม)'});
+          if (useOld){ S = Object.assign(newState(), found); S.syncedAt = S.updatedAt; saveLocal(); go('home'); return; }
+        }
+      }
+      S.idConfirmed = true;
+    }
+    touch(); syncNow(); go('stage2');
+  },
+  addIdea(){
+    const i = {id:'i' + Date.now().toString(36), title:'', spot:'', think:'', apply:'', value:'', photos:[], createdAt:Date.now()};
+    S.ideas.push(i); touch(); go('idea', {ideaId:i.id, mission:0});
+  },
+  openIdea: a => {
+    const i = S.ideas.find(x => x.id === a.dataset.id); if (!i) return;
+    const miss = MISSIONS.findIndex(m => !filled(i[m.key]));
+    go('idea', {ideaId:i.id, mission: miss < 0 ? 0 : miss});
+  },
+  select: (a, e) => {
+    e.stopPropagation();
+    const i = S.ideas.find(x => x.id === a.dataset.id); if (!i) return;
+    if (!ideaDone(i)){ toast('กรอกให้ครบ 4 Mission ก่อน จึงจะเลือกไอเดียนี้ได้'); return; }
+    S.selectedIdeaId = S.selectedIdeaId === i.id ? null : i.id; touch(); render();
+    if (S.selectedIdeaId) toast('เลือกไอเดียนี้แล้ว ★');
+  },
+  mission: a => go('idea', {mission: +a.dataset.k}),
+  ideaSave(){
+    const i = curIdea(), miss = MISSIONS.findIndex(m => !filled(i[m.key]));
+    if (miss >= 0){ toast('ยังขาด Mission ' + MISSIONS[miss].code + ' ' + MISSIONS[miss].name); go('idea', {mission:miss}); return; }
+    toast('บันทึก Idea Card เรียบร้อย ✓'); go('stage2');
+  },
+  async delIdea(){
+    const ok = await confirmModal({title:'ลบไอเดียนี้?', text:'ข้อความและรูปของไอเดียนี้จะถูกลบออก', ok:'ลบไอเดีย', cancel:'ยกเลิก', danger:true});
+    if (!ok) return;
+    S.ideas = S.ideas.filter(i => i.id !== UI.ideaId);
+    if (S.selectedIdeaId === UI.ideaId) S.selectedIdeaId = null;
+    touch(); go('stage2');
+  },
+  delPhoto: a => {
+    const i = curIdea(); if (!i) return;
+    i.photos = (i.photos || []).filter(p => p.id !== a.dataset.id); touch(); renderPhotos();
+  },
+  s2next(){
+    if (stage2Done()) return go('stage3');
+    const ci = completeIdeas().length;
+    toast(ci < CONFIG.minIdeas ? 'ต้องมี Idea Card ครบ 4 Mission อย่างน้อย ' + CONFIG.minIdeas + ' ไอเดีย (ตอนนี้ ' + ci + ')' : 'กด ☆ เพื่อเลือก 1 ไอเดียที่จะนำมาใช้กับ TMT');
+  },
+  async submit(){
+    const miss = FEEDBACK_QS.filter(q => !q.optional && !filled(S.feedback[q.key])).map(q => 'feedback.' + q.key);
+    if (miss.length){ markErrors(miss); toast('กรุณาตอบคำถามให้ครบ'); return; }
+    const ok = await confirmModal({title:'พร้อมปิดภารกิจล่าไอเดียแล้วใช่ไหม?', text:'เมื่อส่งผลการล่าแล้วจะแก้ไขคำตอบไม่ได้อีก แต่ยังกลับมาดู คัดลอก หรือส่งคำตอบเข้าอีเมลได้เสมอ', ok:'ส่งผลการล่า 🏹', cancel:'ขอตรวจทานอีกนิด'});
+    if (!ok) return;
+    S.status = 'submitted'; S.submittedAt = Date.now(); touch(); saveLocal(); go('done'); syncNow();
+  },
+  async copyAll(){
+    const text = summaryText();
+    if (await copyText(text)){ toast('คัดลอกแล้ว ✓ นำไปวางใน LINE, Notes หรืออีเมลได้เลย'); return; }
+    const m = modal('<h3>คัดลอกคำตอบ</h3><p class="muted sm">กดค้างที่ข้อความ แล้วเลือก “เลือกทั้งหมด” → “คัดลอก”</p><textarea class="copybox" readonly>' + esc(text) + '</textarea><button class="btn btn-primary" data-r="1">เรียบร้อย</button>');
+    $('[data-r]', m).onclick = closeModal;
+  },
+  async emailMe(){
+    if (isDirty()){ syncNow(); toast('กำลังส่งผลการล่าขึ้นระบบ รอสักครู่แล้วลองอีกครั้งนะ'); return; }
+    const email = await promptModal({title:'ส่งคำตอบเข้าอีเมล', text:'ระบบจะส่งสรุปคำตอบทั้งหมดของคุณไปที่อีเมลนี้', ph:'name@tmtsteel.co.th', ok:'ส่งเข้าอีเมล ✉️', type:'email', value:S.email || ''});
+    if (email === null) return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ toast('รูปแบบอีเมลไม่ถูกต้อง'); return; }
+    loading('กำลังส่งอีเมล…');
+    try {
+      const r = await call('emailSummary', S.empId, email); closeModal();
+      if (S.email !== email){ S.email = email; saveLocal(); }
+      toast(r && r.preview ? '(Preview) จำลองการส่งอีเมลเรียบร้อย' : 'ส่งเข้าอีเมลแล้ว ✓ ถ้าไม่เจอ ลองดูใน Junk/Spam');
+    } catch(e){ closeModal(); toast(/QUOTA/.test(String(e)) ? 'วันนี้ส่งอีเมลครบโควตาแล้ว ใช้ “คัดลอกคำตอบ” แทนได้นะ' : 'ส่งอีเมลไม่สำเร็จ ลองใหม่อีกครั้ง'); }
+  },
+  async switchUser(){
+    const ok = await confirmModal({title:'เปลี่ยนผู้ใช้?', text:'ข้อมูลในเครื่องนี้จะถูกล้าง (ข้อมูลที่บันทึกขึ้นระบบแล้วยังอยู่ครบ และโหลดกลับมาได้ด้วยรหัสพนักงาน)', ok:'เปลี่ยนผู้ใช้', cancel:'ยกเลิก', danger:true});
+    if (!ok) return;
+    if (isDirty()){ loading('กำลังบันทึกข้อมูลล่าสุด…'); await syncNow(); closeModal(); }
+    if (isDirty()){
+      const force = await confirmModal({title:'ยังส่งข้อมูลไม่สำเร็จ', text:'มีข้อมูลบางส่วนยังไม่ได้ขึ้นระบบ ถ้าเปลี่ยนผู้ใช้ตอนนี้ข้อมูลส่วนนั้นจะหาย', ok:'เปลี่ยนผู้ใช้ต่อ', cancel:'ยกเลิก', danger:true});
+      if (!force) return;
+    }
+    lsDel(KEY); lsDel(KEY_UI); S = newState(); go('welcome', {ideaId:null, mission:0});
+  }
+};
+
+/* =========================================================
+   Events + init
+   ========================================================= */
+const app = $('#app');
+app.addEventListener('input', e => {
+  const p = e.target.dataset && e.target.dataset.path; if (!p) return;
+  setField(p, e.target.value);
+  const f = e.target.closest('.field'); if (f) f.classList.remove('err');
+});
+app.addEventListener('change', e => {
+  if (e.target.id === 'fileIn'){ const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) addPhoto(f); return; }
+  if (e.target.tagName === 'SELECT' && e.target.dataset.path){ setField(e.target.dataset.path, e.target.value); const f = e.target.closest('.field'); if (f) f.classList.remove('err'); }
+});
+app.addEventListener('click', e => {
+  const a = e.target.closest('[data-action]'); if (!a) return;
+  const fn = ACTIONS[a.dataset.action]; if (fn) fn(a, e);
+});
+
+document.addEventListener('visibilitychange', () => { saveLocal(); if (isDirty()) syncNow(); });
+window.addEventListener('pagehide', saveLocal);
+window.addEventListener('online', () => syncNow());
+window.addEventListener('offline', () => setSync('offline'));
+setInterval(() => { if (isDirty() && !syncing) syncNow(); }, 20000);
+
+if (!IS_GAS && !USE_API){
+  const n = document.createElement('div'); n.className = 'preview-note';
+  n.textContent = 'โหมดตัวอย่าง (Preview) · ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น';
+  document.body.insertBefore(n, document.body.firstChild);
+}
+
+SYNC = !S.idConfirmed ? (S.updatedAt ? 'local' : 'idle') : (isDirty() ? 'syncing' : 'synced');
+render();
+if (isDirty()) setTimeout(syncNow, 600);
+
+call('getDepartments').then(list => {
+  if (Array.isArray(list) && list.length){
+    DEPTS = list; lsSet(KEY_DEPT, list);
+    if (UI.view === 'stage1' && !app.contains(document.activeElement)) render();
+  }
+}).catch(() => {});
+})();
+</script>
+</body>
+</html>
