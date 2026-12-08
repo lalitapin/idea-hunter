@@ -140,6 +140,19 @@ select.input{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 .sel-btn{border:0;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;background:#F1F5EE;color:var(--ink2);white-space:nowrap}
 .sel-btn.on{background:var(--g-violet);color:#fff}
 .sel-btn.off{opacity:.55}
+.callout{display:flex;gap:12px;align-items:center;background:#FFF8E1;border:1.5px solid #F2D27A;border-radius:18px;padding:14px;margin-bottom:12px}
+.callout .ci{font-size:26px;flex:none}
+.callout .ct{flex:1;font-size:13.5px;line-height:1.5;color:#5C4A12}
+.callout .ct b{display:block;font-size:14.5px;color:#3F330C}
+.callout button{border:0;border-radius:999px;background:#F5B83D;color:#fff;font-weight:700;font-size:13px;padding:8px 14px;white-space:nowrap;flex:none}
+.sel-btn.cta{background:#fff;border:1.5px solid #6CBF4B;color:#4E9E33;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{box-shadow:0 0 0 5px rgba(108,191,75,.18)}}
+.pick-list{display:grid;gap:10px;margin:4px 0 16px;max-height:44vh;overflow:auto}
+.pick{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:16px;padding:12px 14px}
+.pick .pt{flex:1;font-weight:600;line-height:1.4}
+.pick .radio{width:22px;height:22px;border-radius:50%;border:2px solid #C6E3B3;flex:none}
+.pick.on{border-color:#6CBF4B;background:#F4FAEF}
+.pick.on .radio{background:#6CBF4B;box-shadow:inset 0 0 0 4px #fff;border-color:#6CBF4B}
 .add-card{width:100%;border:2px dashed #C6E3B3;background:rgba(255,255,255,.65);border-radius:20px;padding:20px;color:var(--violet);font-weight:600;display:flex;gap:8px;justify-content:center;align-items:center}
 .empty{text-align:center;padding:26px 10px 18px;color:var(--muted)}
 .empty .e{font-size:38px}
@@ -238,7 +251,7 @@ const CONFIG = {
 
 const MISSIONS = [
   {key:'spot',  code:'2.1', name:'SPOT IT',  short:'SPOT',  icon:'🔍', th:'ค้นหาสิ่งที่น่าสนใจ',
-   q:'คุณพบเทคโนโลยี นวัตกรรม หรือแนวคิดอะไรที่น่าสนใจจากการศึกษาดูงาน?',
+   q:'คุณพบเทคโนโลยี นวัตกรรม หรือแนวคิดอะไรที่น่าสนใจจาก ' + CONFIG.eventName + '?',
    hint:'ตัวอย่าง: AI ช่วยวิเคราะห์ข้อมูล / Cloud ช่วยให้เข้าถึงข้อมูลได้จากหลายพื้นที่'},
   {key:'think', code:'2.2', name:'THINK IT', short:'THINK', icon:'🧠', th:'คิดต่อว่าช่วยแก้ปัญหาอะไรได้',
    q:'สิ่งที่คุณพบสามารถช่วยแก้ปัญหา หรือพัฒนาการทำงานด้านใดได้บ้าง?'},
@@ -249,16 +262,16 @@ const MISSIONS = [
 ];
 
 const FEEDBACK_QS = [
-  {key:'learn',   q:'คุณได้เรียนรู้หรือได้แนวคิดอะไรจากกิจกรรมในครั้งนี้บ้าง?'},
+  {key:'learn',   q:'คุณได้อะไรจากการเข้าร่วมกิจกรรมการศึกษาดูงานที่ ' + CONFIG.eventName + ' ครั้งนี้บ้าง?'},
   {key:'tech',    q:'คุณคิดว่าใน TMT ของเรา น่าจะมีการนำ Technology ใดไปใช้งานบ้าง?'},
   {key:'like',    q:'สิ่งที่คุณชอบในกิจกรรมนี้'},
-  {key:'improve', q:'สิ่งที่คุณอยากให้กิจกรรมนี้นำไปพัฒนาเพิ่มเติม'},
+  {key:'improve', q:'หากมีกิจกรรมแบบนี้ในครั้งถัดไป คุณอยากให้พัฒนาหรือปรับปรุงเรื่องใดบ้าง?'},
   {key:'other',   q:'คำแนะนำเพิ่มเติม (ถ้ามี)', optional:true}
 ];
 
 const S1_KEYS = ['empId','name','dept','q1','q2'];
 const S1_QS = [
-  {key:'q1', q:'ปัจจุบันมีเรื่องอะไรในการทำงานที่อยากพัฒนาให้ดีขึ้น?'},
+  {key:'q1', q:'ปัจจุบันมีเรื่องอะไรในการทำงานที่อยากพัฒนาให้ดีขึ้นบ้าง?'},
   {key:'q2', q:'หากได้เรียนรู้เทคโนโลยีหรือแนวคิดใหม่จาก ' + CONFIG.eventName + ' อยากนำกลับมาพัฒนาเรื่องอะไร?'}
 ];
 const SUBMIT_LABEL = 'ปิดภารกิจ · ส่งผลการล่าไอเดีย 🏹';
@@ -424,6 +437,23 @@ function promptModal(o){
     m.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const v = inp.value.trim(); closeModal(); res(b.dataset.r === '1' ? v : null); });
   });
 }
+function pickIdeaModal(){
+  return new Promise(res => {
+    const list = completeIdeas();
+    const m = modal('<div style="font-size:36px;text-align:center;line-height:1">⭐</div>' +
+      '<h3 style="text-align:center;margin-top:8px">เลือก 1 ไอเดียที่จะนำไปใช้กับ TMT</h3>' +
+      '<p class="muted" style="text-align:center;margin-bottom:12px">จากไอเดียที่คุณล่ามา ไอเดียไหนที่คุณคิดว่านำมาปรับใช้กับการทำงานใน TMT ได้ดีที่สุด?</p>' +
+      '<div class="pick-list">' + list.map(i => '<button class="pick' + (i.id === S.selectedIdeaId ? ' on' : '') + '" data-id="' + i.id + '"><span class="tag">IDEA #' + (S.ideas.indexOf(i) + 1) + '</span>' +
+        '<span class="pt clamp">' + esc(ideaTitle(i)) + '</span><span class="radio"></span></button>').join('') + '</div>' +
+      '<div class="stack"><button class="btn btn-primary is-off" data-r="1">ยืนยันไอเดียนี้ ★</button><button class="btn btn-ghost" data-r="0">ขอกลับไปดูอีกครั้ง</button></div>');
+    let chosen = null; const ok = $('[data-r="1"]', m);
+    m.querySelectorAll('.pick').forEach(b => b.onclick = () => {
+      chosen = b.dataset.id; m.querySelectorAll('.pick').forEach(x => x.classList.toggle('on', x === b)); ok.classList.remove('is-off');
+    });
+    ok.onclick = () => { if (!chosen){ toast('แตะเลือก 1 ไอเดียก่อนนะ'); return; } closeModal(); res(chosen); };
+    $('[data-r="0"]', m).onclick = () => { closeModal(); res(null); };
+  });
+}
 function loading(text){ modal('<div class="spinner"></div><p class="muted" style="text-align:center;margin:0">' + esc(text) + '</p>'); }
 
 function markErrors(paths){
@@ -531,8 +561,8 @@ const VIEWS = {
         fText('empId', 'รหัสพนักงาน', {ph:'เช่น 650123', attrs:(locked ? 'readonly' : '') + ' autocomplete="off" autocapitalize="off"', help: locked ? 'ยืนยันรหัสแล้ว — หากต้องการเปลี่ยน ใช้ “เปลี่ยนผู้ใช้” ที่หน้าหลัก' : ''}) +
         fText('name', 'ชื่อ–นามสกุล', {ph:'ชื่อ นามสกุล', attrs:'autocomplete="name"'}) +
         fSelect('dept', 'แผนก', DEPTS) +
-        fArea('q1', 'ปัจจุบันมีเรื่องอะไรในการทำงานที่อยากพัฒนาให้ดีขึ้น?') +
-        fArea('q2', 'หากได้เรียนรู้เทคโนโลยีหรือแนวคิดใหม่จาก ' + esc(CONFIG.eventName) + ' อยากนำกลับมาพัฒนาเรื่องอะไร?') +
+        fArea('q1', esc(S1_QS[0].q)) +
+        fArea('q2', esc(S1_QS[1].q)) +
       '</div><div class="out muted sm">Output: Personal Learning Mission</div></div>' +
       actionbar('<button class="btn btn-primary" data-action="s1next">' + (stage1Done() ? 'ไปที่ Stage 2 →' : 'บันทึก & ไปต่อ Stage 2 →') + '</button>');
   },
@@ -544,20 +574,25 @@ const VIEWS = {
       const done = ideaDone(i), isSel = sel && sel.id === i.id;
       return '<div class="idea' + (isSel ? ' selected' : '') + '" data-action="openIdea" data-id="' + i.id + '">' +
         '<div class="top"><span class="tag">IDEA #' + (k + 1) + '</span>' +
-        '<button class="sel-btn' + (isSel ? ' on' : '') + (done ? '' : ' off') + '" data-action="select" data-id="' + i.id + '">' + (isSel ? '★ ไอเดียที่เลือก' : '☆ เลือกไอเดียนี้') + '</button></div>' +
+        '<button class="sel-btn' + (isSel ? ' on' : '') + (done ? (!sel ? ' cta' : '') : ' off') + '" data-action="select" data-id="' + i.id + '">' + (isSel ? '★ ไอเดียที่เลือก' : '☆ เลือกไอเดียนี้') + '</button></div>' +
         '<div class="ttl clamp">' + esc(ideaTitle(i)) + '</div>' +
         '<div class="dots">' + MISSIONS.map(m => '<span class="' + (filled(i[m.key]) ? 'on' : '') + '">' + (filled(i[m.key]) ? '✓ ' : '') + m.short + '</span>').join('') +
         ((i.photos || []).length ? '<span>📷 ' + i.photos.length + '</span>' : '') + '</div></div>';
     }).join('') : '<div class="empty"><div class="e">🔍</div><div>ยังไม่มีไอเดีย — ระหว่างฟังบรรยาย ชม Exhibition หรือ Q&A<br>เจออะไรน่าสนใจ กดเพิ่มไอเดียได้เลย</div></div>';
-    const note = stage2Done() ? '' : (ci < CONFIG.minIdeas ? 'ต้องมี Idea Card ครบ 4 Mission อย่างน้อย ' + CONFIG.minIdeas + ' ไอเดีย' : 'กด ☆ เพื่อเลือก 1 ไอเดียที่จะนำมาใช้กับ TMT');
+    const needPick = ci >= CONFIG.minIdeas && !sel;
+    const note = stage2Done() ? '' : (ci < CONFIG.minIdeas ? 'ต้องมี Idea Card ครบ 4 Mission อย่างน้อย ' + CONFIG.minIdeas + ' ไอเดีย' : 'ขั้นสุดท้าย: เลือก 1 ไอเดียที่จะนำไปปรับใช้กับ TMT');
+    const callout = (ci >= 1 && !sel) ? '<div class="callout"><div class="ci">⭐</div><div class="ct"><b>' +
+      (needPick ? 'ครบ ' + CONFIG.minIdeas + ' ไอเดียแล้ว! เหลืออีก 1 ขั้น' : 'อย่าลืม! ภารกิจนี้มีการเลือกไอเดีย') + '</b>' +
+      'เลือก 1 ไอเดียที่คุณคิดว่านำไปปรับใช้กับการทำงานใน TMT ได้ดีที่สุด</div>' +
+      '<button data-action="pickIdea">เลือกไอเดีย</button></div>' : '';
     return '<div class="wrap">' + topbar('Stage 2', 'home') +
       '<div class="hero-card bg-pink"><div class="eyebrow">STAGE 2</div><h2>Idea Hunter Card</h2><p>สำรวจสิ่งที่น่าสนใจระหว่างรับฟังบรรยาย Exhibition Tour และ Q&A</p>' +
       '<ul class="checks">' + ck(ci >= CONFIG.minIdeas, 'ค้นหาอย่างน้อย ' + CONFIG.minIdeas + ' ไอเดีย (' + ci + '/' + CONFIG.minIdeas + ')') +
       ck(ci >= 1, 'บันทึกสิ่งที่เรียนรู้ครบ 4 Mission ต่อไอเดีย') + ck(!!sel, 'เลือก 1 ไอเดียที่นำมาประยุกต์ใช้กับ TMT ได้') + '</ul></div>' +
-      '<div class="sec"><h3>ไอเดียของฉัน</h3><span class="muted sm">' + S.ideas.length + ' ไอเดีย</span></div>' + list +
+      '<div class="sec"><h3>ไอเดียของฉัน</h3><span class="muted sm">' + S.ideas.length + ' ไอเดีย</span></div>' + callout + list +
       '<button class="add-card" data-action="addIdea">' + ICON.plus + 'เพิ่มไอเดียใหม่</button>' +
       '<div class="out muted sm">Output: Idea Hunter Card + Selected Idea</div></div>' +
-      actionbar('<button class="btn btn-primary' + (stage2Done() ? '' : ' is-off') + '" data-action="s2next">ไปต่อ Stage 3 →</button>', note);
+      actionbar('<button class="btn btn-primary' + (stage2Done() || needPick ? '' : ' is-off') + '" data-action="s2next">' + (needPick ? '⭐ เลือกไอเดีย & ไปต่อ Stage 3 →' : 'ไปต่อ Stage 3 →') + '</button>', note);
   },
 
   idea(){
@@ -760,7 +795,9 @@ const ACTIONS = {
   ideaSave(){
     const i = curIdea(), miss = MISSIONS.findIndex(m => !filled(i[m.key]));
     if (miss >= 0){ toast('ยังขาด Mission ' + MISSIONS[miss].code + ' ' + MISSIONS[miss].name); go('idea', {mission:miss}); return; }
-    toast('บันทึก Idea Card เรียบร้อย ✓'); go('stage2');
+    const nowDone = completeIdeas().length;
+    toast(nowDone >= CONFIG.minIdeas && !selectedIdea() ? 'ครบ ' + CONFIG.minIdeas + ' ไอเดียแล้ว! ⭐ อย่าลืมเลือก 1 ไอเดียที่จะนำไปใช้กับ TMT' : 'บันทึก Idea Card เรียบร้อย ✓');
+    go('stage2');
   },
   async delIdea(){
     const ok = await confirmModal({title:'ลบไอเดียนี้?', text:'ข้อความและรูปของไอเดียนี้จะถูกลบออก', ok:'ลบไอเดีย', cancel:'ยกเลิก', danger:true});
@@ -773,10 +810,17 @@ const ACTIONS = {
     const i = curIdea(); if (!i) return;
     i.photos = (i.photos || []).filter(p => p.id !== a.dataset.id); touch(); renderPhotos();
   },
-  s2next(){
+  async s2next(){
     if (stage2Done()) return go('stage3');
     const ci = completeIdeas().length;
-    toast(ci < CONFIG.minIdeas ? 'ต้องมี Idea Card ครบ 4 Mission อย่างน้อย ' + CONFIG.minIdeas + ' ไอเดีย (ตอนนี้ ' + ci + ')' : 'กด ☆ เพื่อเลือก 1 ไอเดียที่จะนำมาใช้กับ TMT');
+    if (ci < CONFIG.minIdeas){ toast('ต้องมี Idea Card ครบ 4 Mission อย่างน้อย ' + CONFIG.minIdeas + ' ไอเดีย (ตอนนี้ ' + ci + ')'); return; }
+    const id = await pickIdeaModal(); if (!id) return;
+    S.selectedIdeaId = id; touch(); toast('เลือกไอเดียแล้ว ★ ไปต่อ Stage 3 กันเลย'); go('stage3');
+  },
+  async pickIdea(){
+    if (!completeIdeas().length){ toast('กรอกให้ครบ 4 Mission อย่างน้อย 1 ไอเดียก่อนนะ'); return; }
+    const id = await pickIdeaModal(); if (!id) return;
+    S.selectedIdeaId = id; touch(); render(); toast('เลือกไอเดียแล้ว ★');
   },
   async submit(){
     const miss = FEEDBACK_QS.filter(q => !q.optional && !filled(S.feedback[q.key])).map(q => 'feedback.' + q.key);
