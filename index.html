@@ -488,9 +488,14 @@ const VIEWS = {
     return '<div class="wrap"><div class="welcome">' + HERO_ART +
       '<span class="tag">' + CONFIG.program + ' · STUDY VISIT @ ' + esc(CONFIG.eventName) + '</span>' +
       '<h1>IDEA<br><span>HUNTER</span></h1>' +
-      '<p>ออกล่าไอเดียจากการศึกษาดูงาน แล้วนำกลับมาพัฒนาการทำงานที่ TMT</p></div></div>' +
-      actionbar('<div class="stack" style="width:100%"><button class="btn btn-primary" data-action="go" data-to="stage1">เริ่มภารกิจ →</button>' +
-        '<button class="btn btn-ghost" data-action="resume">เคยเริ่มแล้ว? ทำต่อด้วยรหัสพนักงาน</button></div>');
+      '<p>ออกล่าไอเดียจากการศึกษาดูงาน แล้วนำกลับมาพัฒนาการทำงานที่ TMT</p>' +
+      (S.status === 'submitted' ? '<div class="done-sync ok" style="margin-top:18px">🎉 คุณ' + esc(firstName()) + ' ปิดภารกิจเรียบร้อยแล้ว</div>' : '') +
+      '</div></div>' +
+      actionbar(S.status === 'submitted'
+        ? '<div class="stack" style="width:100%"><button class="btn btn-primary" data-action="go" data-to="done">ดูผลการล่าของฉัน 🏆</button>' +
+          '<button class="btn btn-ghost" data-action="switchUser">เริ่มภารกิจใหม่ (ผู้ใช้คนอื่น)</button></div>'
+        : '<div class="stack" style="width:100%"><button class="btn btn-primary" data-action="go" data-to="stage1">เริ่มภารกิจ →</button>' +
+          '<button class="btn btn-ghost" data-action="resume">เคยเริ่มแล้ว? ทำต่อด้วยรหัสพนักงาน</button></div>');
   },
 
   home(){
@@ -603,13 +608,14 @@ const VIEWS = {
         '<button class="btn btn-ghost" data-action="copyAll">📋 คัดลอกคำตอบทั้งหมด</button>' +
         '<button class="btn btn-ghost" data-action="emailMe">✉️ ส่งคำตอบเข้าอีเมลของฉัน</button></div>' +
         '<p class="muted sm">กลับมาดูได้ทุกเมื่อด้วยการสแกน QR เดิมบนมือถือเครื่องนี้ หรือกด “ทำต่อด้วยรหัสพนักงาน” บนเครื่องอื่น</p></div>' +
-      '<div class="sec"><h3>คำตอบทั้งหมดของฉัน</h3><span class="muted sm">แตะเพื่อเปิดดู</span></div>' + review + '</div>';
+      '<div class="sec"><h3>คำตอบทั้งหมดของฉัน</h3><span class="muted sm">แตะเพื่อเปิดดู</span></div>' + review +
+      '<button class="btn btn-ghost" style="margin-top:14px" data-action="go" data-to="welcome">🏠 กลับไปหน้าแรก</button></div>';
   }
 };
 
 function render(){
   let v = UI.view;
-  if (S.status === 'submitted') v = 'done';
+  if (S.status === 'submitted'){ if (v !== 'welcome') v = 'done'; }
   else if (v === 'welcome' && S.idConfirmed) v = 'home';
   else if ((v === 'stage2' || v === 'idea' || v === 'stage3') && !stage1Done()) v = 'stage1';
   else if (v === 'stage3' && !stage2Done()) v = 'stage2';
